@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#18243a">
+  <meta name="description" content="LUMI — aprender começa com a curiosidade.">
+  <title>LUMI | Aprender com curiosidade</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app" class="shell">
+    <section class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">LUMI</div><div class="brand-sub">um mundo de descobertas</div></div></section>
+    <section id="auth-view" class="panel auth-panel">
+      <p class="eyebrow">ESPAÇO DA FAMÍLIA</p>
+      <h1>Aprender começa<br>com uma curiosidade.</h1>
+      <p class="muted">Entre para acompanhar as descobertas e a evolução da sua criança.</p>
+      <form id="auth-form">
+        <label for="email">E-mail do responsável</label>
+        <input id="email" type="email" autocomplete="email" required placeholder="voce@email.com">
+        <label for="password">Senha</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres">
+        <div class="actions"><button class="primary" id="login-btn" type="submit">Entrar</button><button class="secondary" id="signup-btn" type="button">Criar conta</button></div>
+      </form>
+      <p id="auth-message" class="message" role="status"></p>
+      <p class="tiny">A área dos responsáveis é protegida. Conversas comuns e áudio não são guardados por padrão.</p>
+    </section>
+    <section id="setup-view" class="panel hidden">
+      <p class="eyebrow">PRIMEIRO ACESSO</p><h1>Vamos preparar o espaço da família.</h1>
+      <form id="family-form">
+        <label for="family-name">Nome da família</label><input id="family-name" required placeholder="Família">
+        <label for="child-name">Nome da criança</label><input id="child-name" required value="Helena">
+        <label for="birth-date">Data de nascimento (opcional)</label><input id="birth-date" type="date">
+        <button class="primary full" type="submit">Criar espaço da família</button>
+      </form><p id="setup-message" class="message" role="status"></p>
+    </section>
+    <section id="dashboard-view" class="hidden">
+      <header class="dash-head"><div><p class="eyebrow">PAINEL DOS RESPONSÁVEIS</p><h1>Olá! 💛</h1><p class="muted">Um resumo das descobertas, sem precisar acompanhar cada conversa.</p></div><button id="logout-btn" class="text-button">Sair</button></header>
+      <nav class="tabs" aria-label="Seções do painel"><button class="tab active" data-tab="learning">Aprendizagem</button><button class="tab" data-tab="protection">Proteção</button><button class="tab" data-tab="reports">Relatórios</button><button class="tab" data-tab="settings">Configurações</button></nav>
+      <section id="learning-panel" class="panel tab-panel"><div class="section-title"><div><p class="eyebrow">PERFIL INFANTIL</p><h2 id="child-heading">Helena</h2></div><span class="sparkle">✦</span></div><p class="muted">A aprendizagem do LUMI une leitura e matemática a partir das perguntas e curiosidades da criança.</p><div class="feature-grid"><article class="feature"><span>📖</span><h3>Leitura e linguagem</h3><p>Palavras, histórias, sons e compreensão.</p></article><article class="feature"><span>🔢</span><h3>Matemática</h3><p>Números, padrões, medidas e raciocínio.</p></article></div><p class="tiny">Os indicadores aparecem conforme as atividades forem registradas. Não usamos notas ou rankings.</p></section>
+      <section id="protection-panel" class="panel tab-panel hidden"><h2>Proteção com cuidado</h2><p class="muted">O LUMI foi pensado para não vigiar nem guardar tudo. O áudio e as conversas comuns não são armazenados por padrão.</p><ul class="clean-list"><li>Alertas contextuais para situações de risco, como pedidos de segredo, violência, abordagens inadequadas ou exposição de dados pessoais.</li><li>Atenção a sinais de sofrimento e conteúdo impróprio.</li><li>O responsável poderá avaliar os alertas e ajustar as configurações.</li></ul><p class="tiny">Os alertas dependem da implementação dos mecanismos de análise e ainda precisam ser testados antes do uso real.</p></section>
+      <section id="reports-panel" class="panel tab-panel hidden"><h2>Relatórios de aprendizagem</h2><p class="muted">Aqui serão reunidos resumos breves sobre dúvidas recorrentes, evolução em leitura e matemática, dificuldades percebidas, estratégias que ajudaram e dicas para apoiar em casa.</p><div class="empty-state">Ainda não há atividades registradas.<br>Os primeiros registros aparecerão aqui.</div></section>
+      <section id="settings-panel" class="panel tab-panel hidden"><h2>Configurações da família</h2><div class="setting-row"><div><strong>Interação por voz</strong><p class="tiny">Permitir conversa por voz no espaço infantil.</p></div><input id="voice-setting" type="checkbox" checked></div><div class="setting-row"><div><strong>Lembretes de rotina</strong><p class="tiny">Ativar lembretes configurados pelos responsáveis.</p></div><input id="reminder-setting" type="checkbox" checked></div><div class="setting-row"><div><strong>Guardar transcrições</strong><p class="tiny">Desativado por padrão, conforme a proposta de privacidade.</p></div><input id="transcript-setting" type="checkbox"></div><button id="save-settings" class="primary full">Salvar configurações</button><p id="settings-message" class="message" role="status"></p></section>
+    </section>
+    <footer>Feito para descobrir, aprender e crescer com segurança.</footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
