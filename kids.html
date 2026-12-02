@@ -2,33 +2,50 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#18243a"><meta name="description" content="LUMI Kids — um mundo de descobertas.">
-<title>LUMI Kids</title><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
+<meta name="theme-color" content="#7b4ce0"><meta name="description" content="LUMI Kids — brincar, descobrir e aprender.">
+<title>LUMI Kids • Mundo da Helena</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./kids-experience.css">
 </head>
-<body>
-<main class="shell kids-shell">
-  <section class="brand"><img class="brand-mascot" src="./assets/lumi-mascot.svg" alt="Lumi" /><div><div class="brand-name">LUMI KIDS</div><div class="brand-sub">um mundo de descobertas</div></div></section>
-  <section id="pair-view" class="panel pair-screen">
-    <div class="kids-hero"><img class="mascot mascot-image wave" src="./assets/lumi-mascot.svg" alt="Lumi acenando" /><div><p class="eyebrow">OLÁ, PEQUENO EXPLORADOR!</p><h1>Vamos entrar no mundo do Lumi?</h1><p class="muted">Peça ajuda a um responsável para conectar este dispositivo.</p></div></div>
-    <label for="pair-code">Digite o código de 6 números</label><input id="pair-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-    <button id="connect-code" class="kids-button" style="width:100%;margin-top:12px">Entrar com código</button>
-    <div style="text-align:center;margin:18px 0;color:#9aa3b2;font-size:12px">OU LEIA O QR CODE</div>
-    <button id="start-scan" class="secondary" style="width:100%">Abrir câmera para ler QR Code</button>
+<body class="kids-app">
+<main class="kids-world">
+  <header class="kids-brand"><a href="./" aria-label="Painel dos responsáveis">💜 LUMI</a><span>MEU MUNDINHO</span><button id="kids-sound" class="sound-toggle" aria-label="Ouvir o Lumi">🔊</button></header>
+  <section id="pair-view" class="pair-screen kids-pair">
+    <div class="pair-mascot"><img src="./assets/lumi-mascot.svg" alt="Lumi, seu amiguinho"></div>
+    <p class="kid-kicker">OLÁ, PEQUENA EXPLORADORA!</p><h1>Vamos entrar no mundo do Lumi?</h1>
+    <p class="kid-intro">Um adulto precisa conectar este aparelho uma vez. Depois, é só abrir e brincar!</p>
+    <label for="pair-code">Código de acesso</label><input id="pair-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+    <button id="connect-code" class="kid-primary">✨ Entrar no meu mundinho</button>
+    <button id="start-scan" class="kid-secondary">📷 Ler QR Code</button>
     <div id="camera-box" class="camera-box hidden"><video id="camera-video" playsinline muted></video></div>
     <p id="pair-message" class="message" role="status"></p>
-    <p class="tiny">O código é temporário, de uso único e gerado no painel dos responsáveis. Se expirar, peça outro.</p>
+    <p class="kid-note">O código é criado no painel dos responsáveis e usado apenas uma vez.</p>
   </section>
   <section id="kids-view" class="hidden">
-    <header class="kids-top"><div><p class="eyebrow">SEU CANTINHO DE DESCOBERTAS</p><h1 id="kids-name">Olá!</h1></div><img class="mascot mascot-image float" src="./assets/lumi-mascot.svg" alt="Lumi" /></header>
-    <section class="kids-hero"><img class="mascot mascot-image float" src="./assets/lumi-mascot.svg" alt="Lumi dando boas-vindas" /><div><p class="eyebrow">BEM-VINDA DE VOLTA!</p><h1>Oi, <span id="welcome-name">exploradora</span>! 💛</h1><p class="muted">O Lumi está feliz em aprender e brincar com você hoje.</p></div></section>
-    <div class="kids-grid">
-      <section class="kids-card"><p class="eyebrow">MISSÕES DO DIA</p><h2>Minha rotina 🌈</h2><div id="routine-list"><p class="muted">Carregando suas missões…</p></div></section>
-      <section class="kids-card"><p class="eyebrow">DESAFIO DIVERTIDO</p><h2 id="game-title">Qual é a resposta?</h2><p id="game-question" class="muted"></p><div id="game-options" class="game-options"></div><p id="game-feedback" class="game-feedback" role="status"></p><button id="next-game" class="kids-button hidden">Próximo desafio</button></section>
-      <section class="kids-card"><p class="eyebrow">MINHAS CONQUISTAS</p><h2>Estrelinhas que ganhei ⭐</h2><div id="achievement-list" class="stars"><span class="muted">Suas conquistas vão aparecer aqui.</span></div></section>
-      <section class="kids-card"><p class="eyebrow">UM RECADO DO LUMI</p><h2>Você está indo muito bem!</h2><p class="muted">Cada pergunta é uma descoberta. Não precisa acertar tudo: tentar já é aprender. 💜</p><button id="kids-exit" class="secondary">Sair deste dispositivo</button></section>
+    <div class="welcome-stage">
+      <div class="welcome-copy"><span class="kid-kicker">SEU AMIGUINHO CHEGOU!</span><h1 id="kids-name">Olá!</h1><p>Hoje tem descobertas e diversão!</p><button id="talk-lumi" class="talk-button">🎤 Conversar com o Lumi</button></div>
+      <img class="welcome-mascot" src="./assets/lumi-mascot.svg" alt="Lumi sorrindo">
+      <button id="kids-greet" class="speech-bubble" aria-label="Ouvir boas-vindas do Lumi">💬 Oi! Toque aqui para me ouvir!</button>
     </div>
+    <nav class="world-nav" aria-label="Meu mundinho">
+      <button class="world-tile routine-tile" data-world="routine"><span class="tile-art">🌈</span><strong>Minha rotina</strong><small>Vamos fazer?</small></button>
+      <button class="world-tile play-tile" data-world="play"><span class="tile-art">🧩</span><strong>Brincar e aprender</strong><small>Um desafio!</small></button>
+      <button class="world-tile stars-tile" data-world="stars"><span class="tile-art">⭐</span><strong>Minhas estrelas</strong><small>Minhas conquistas</small></button>
+    </nav>
+    <section id="routine-zone" class="activity-zone">
+      <div class="zone-heading"><span>🌈</span><div><p class="kid-kicker">PASSINHO POR PASSINHO</p><h2>Minha rotina</h2></div><button class="listen-small" data-say="Vamos fazer nossas missões juntos!">🔊</button></div>
+      <div id="routine-list" class="routine-board"><p class="loading-kid">O Lumi está preparando suas missões…</p></div>
+    </section>
+    <section id="play-zone" class="activity-zone game-zone">
+      <div class="zone-heading"><span>🧩</span><div><p class="kid-kicker">HORA DE DESCOBRIR</p><h2 id="game-title">Vamos brincar?</h2></div><button id="hear-question" class="listen-small" aria-label="Ouvir desafio">🔊</button></div>
+      <p id="game-question" class="game-question"></p><div id="game-options" class="game-options"></div><p id="game-feedback" class="game-feedback" role="status" aria-live="polite"></p><button id="next-game" class="kid-primary hidden">🌟 Próxima brincadeira</button>
+    </section>
+    <section id="stars-zone" class="activity-zone stars-zone">
+      <div class="zone-heading"><span>⭐</span><div><p class="kid-kicker">VOCÊ CONSEGUIU!</p><h2>Minhas estrelas</h2></div></div>
+      <div id="achievement-list" class="stars-board"><span>Suas estrelinhas vão aparecer aqui!</span></div>
+    </section>
+    <div class="lumi-footer"><img src="./assets/lumi-mascot.svg" alt=""><p>Você é incrível! Cada tentativa é uma descoberta. 💜</p></div>
+    <button id="kids-exit" class="parent-exit">Área do responsável · desconectar aparelho</button>
   </section>
-  <footer>Um espaço para aprender, brincar e crescer com carinho.</footer>
 </main>
 <script type="module" src="./kids.js"></script>
 </body></html>
