@@ -1,1 +1,18 @@
-{"name":"LUMI — Aprender com curiosidade","short_name":"LUMI","start_url":"./","display":"standalone","background_color":"#f4f6fb","theme_color":"#18243a","lang":"pt-BR","description":"Um espaço seguro para aprender com curiosidade."}
+{
+  "name": "LUMI — Aprender com curiosidade",
+  "short_name": "LUMI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#18243a",
+  "lang": "pt-BR",
+  "description": "Um espaço seguro para aprender com curiosidade.",
+  "icons": [
+    {
+      "src": "./assets/lumi-mascot.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
