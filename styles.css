@@ -13,3 +13,20 @@
 @keyframes lumi-wave{0%,100%{transform:rotate(-2deg)}15%,35%{transform:rotate(5deg)}25%,45%{transform:rotate(-4deg)}}
 @media(prefers-reduced-motion:reduce){.float,.wave{animation:none}}
 @media(max-width:560px){.mascot-image{width:82px;height:96px}.parent-welcome{font-size:12px}}
+
+
+/* Lumi: microinterações do mascote */
+.mascot-image,.brand-mascot,.parent-welcome img{transform-origin:50% 82%;will-change:transform,filter}
+.mascot-image.float{animation:lumi-hover 3.4s ease-in-out infinite,lumi-glimmer 4.8s ease-in-out infinite}
+.mascot-image.wave{animation:lumi-greet 3.2s ease-in-out infinite,lumi-glimmer 4.8s ease-in-out infinite}
+.brand-mascot{animation:lumi-brand-bob 4s ease-in-out infinite}
+.parent-welcome img{animation:lumi-brand-bob 3.2s ease-in-out infinite}
+@keyframes lumi-hover{0%,100%{transform:translateY(0) rotate(-2deg) scale(1)}50%{transform:translateY(-9px) rotate(2deg) scale(1.025)}}
+@keyframes lumi-greet{0%,100%{transform:rotate(-2deg) translateY(0)}12%,28%{transform:rotate(5deg) translateY(-3px)}20%,36%{transform:rotate(-5deg) translateY(-2px)}}
+@keyframes lumi-glimmer{0%,100%{filter:drop-shadow(0 4px 5px #7040c52a)}50%{filter:drop-shadow(0 7px 13px #4ed9ed65)}}
+@keyframes lumi-brand-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+body.lumi-happy .mascot-image{animation:lumi-celebrate .72s ease-in-out 2}
+body.lumi-try .mascot-image{animation:lumi-encourage 1s ease-in-out 1}
+@keyframes lumi-celebrate{0%,100%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-16px) rotate(-8deg) scale(1.08)}70%{transform:translateY(-5px) rotate(8deg) scale(1.04)}}
+@keyframes lumi-encourage{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-3deg)}50%{transform:translateX(4px) rotate(3deg)}75%{transform:translateX(-2px)}}
+@media(prefers-reduced-motion:reduce){.mascot-image,.brand-mascot,.parent-welcome img,body.lumi-happy .mascot-image,body.lumi-try .mascot-image{animation:none!important;transition:none!important}}
