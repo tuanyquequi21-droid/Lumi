@@ -65,6 +65,7 @@ function render(){
  awards.forEach(a=>{const chip=document.createElement('span');chip.className='star-chip';chip.textContent='⭐ '+(a.achievements?.title||'Conquista');$('achievement-list').append(chip);});
  loadChallenge();
 }
+function mascotReaction(kind){document.body.classList.remove('lumi-happy','lumi-try');void document.body.offsetWidth;document.body.classList.add(kind==='happy'?'lumi-happy':'lumi-try');window.setTimeout(()=>document.body.classList.remove('lumi-happy','lumi-try'),1600);}
 function loadChallenge(){
  const item=challenges[challengeIndex%challenges.length];
  $('game-title').textContent=item.title;$('game-question').textContent=item.question;$('game-feedback').textContent='Escolha uma resposta!';
@@ -74,9 +75,10 @@ function loadChallenge(){
   button.addEventListener('click',async()=>{
    [...$('game-options').children].forEach(b=>b.disabled=true);
    if(option===item.answer){
+    mascotReaction('happy');
     $('game-feedback').textContent='🌟 '+item.explain;
     try{await api('log_activity',{category:item.category,title:item.title,duration_seconds:30});}catch(_){}
-   }else{$('game-feedback').textContent='Quase! Vamos tentar outra vez. 💛';button.disabled=false;[...$('game-options').children].forEach(b=>{if(b!==button)b.disabled=false;});return;}
+   }else{mascotReaction('try');$('game-feedback').textContent='Quase! Vamos tentar outra vez. 💛';button.disabled=false;[...$('game-options').children].forEach(b=>{if(b!==button)b.disabled=false;});return;}
    $('next-game').classList.remove('hidden');
   });$('game-options').append(button);
  });
