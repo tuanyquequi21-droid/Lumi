@@ -11,18 +11,70 @@ const challenges=[
  {title:'Qual vem depois?',question:'Vamos contar! Qual número vem depois do oito?',options:['7','9','10'],icons:['7️⃣','9️⃣','🔟'],answer:'9',explain:'Isso! Depois do oito vem o nove!'},
  {title:'Quem tem tromba?',question:'Qual bichinho tem uma tromba comprida?',options:['Leão','Elefante','Girafa'],icons:['🦁','🐘','🦒'],answer:'Elefante',explain:'Acertou! O elefante tem uma tromba!'}
 ];
-const say=(text)=>{if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.88;u.pitch=1.12;const voices=window.speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang?.toLowerCase().startsWith('pt-br'))||voices.find(v=>v.lang?.toLowerCase().startsWith('pt'))||null;window.speechSynthesis.speak(u);};
+let preferredVoice=null;
+function chooseLumiVoice(){
+ if(!('speechSynthesis'in window))return;
+ const voices=window.speechSynthesis.getVoices();
+ const pt=voices.filter(v=>/^pt[-_]br/i.test(v.lang)||/^pt/i.test(v.lang));
+ preferredVoice=pt.find(v=>/femin|female|luciana|francisca|camila|google.*brasil|microsoft.*(francisca|female)/i.test(v.name))||pt.find(v=>/google/i.test(v.name))||pt[0]||null;
+}
+if('speechSynthesis'in window){chooseLumiVoice();window.speechSynthesis.onvoiceschanged=chooseLumiVoice;}
+const say=(text)=>{if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.96;u.pitch=1.08;u.volume=1;u.voice=preferredVoice;window.speechSynthesis.speak(u);};
 function show(view){$('pair-view').classList.toggle('hidden',view!=='pair');$('kids-view').classList.toggle('hidden',view!=='kids');}
 function message(t){$('pair-message').textContent=t||'';}
 async function api(action,payload={},token=deviceToken){const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...payload})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Não foi possível concluir.');return data;}
 function stopScanner(){if(scannerStream)scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;cancelAnimationFrame(scanFrame);$('camera-box').classList.add('hidden');}
-async function connect(code){if(!/^\d{6}$/.test(code||'')){message('Peça ao responsável um código de seis números.');return;}message('Conectando…');try{const data=await api('claim_pairing',{code},'');deviceToken=data.device_token;localStorage.setItem('lumi_kids_device_token',deviceToken);snapshot=data;stopScanner();show('kids');render();say('Oba! Você chegou! Eu sou o Lumi. Vamos brincar?');}catch(e){message(e.message);}}
+async function connect(code){if(!/^\d{6}$/.test(code||'')){message('Peça ao responsável um código de seis números.');return;}message('Conectando…');try{const data=await api('claim_pairing',{code},'');deviceToken=data.device_token;localStorage.setItem('lumi_kids_device_token',deviceToken);snapshot=data;stopScanner();show('kids');render();startRoutineReminders();say('Oba, '+(snapshot.child?.display_name||'pequena')+'! Você chegou! Eu sou o Lumi. Que bom ter você aqui!');}catch(e){message(e.message);}}
 $('pair-code').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,6));
 $('connect-code').addEventListener('click',()=>connect($('pair-code').value));
 $('pair-code').addEventListener('keydown',e=>{if(e.key==='Enter')connect($('pair-code').value);});
 $('start-scan').addEventListener('click',async()=>{try{if(!('BarcodeDetector'in window))throw new Error('A câmera deste navegador não lê QR automaticamente. Digite o código de seis números.');const detector=new BarcodeDetector({formats:['qr_code']});scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('camera-video').srcObject=scannerStream;$('camera-box').classList.remove('hidden');await $('camera-video').play();const scan=async()=>{if(!scannerStream)return;try{const found=await detector.detect($('camera-video'));if(found.length){const code=String(found[0].rawValue||'').replace(/\D/g,'');if(/^\d{6}$/.test(code)){stopScanner();await connect(code);return;}}}catch(_){}scanFrame=requestAnimationFrame(scan);};scan();}catch(e){message(e.message||'Não foi possível abrir a câmera.');stopScanner();}});
 function speakPrompt(){const c=challenges[challengeIndex%challenges.length];say(c.question);}
 function iconFor(title){const t=(title||'').toLowerCase();if(/escov|dente|banho/.test(t))return '🪥';if(/ler|livro|hist/.test(t))return '📚';if(/comer|lanche|almo|jantar/.test(t))return '🍎';if(/arrum|brinqu/.test(t))return '🧸';if(/dorm|cama/.test(t))return '🌙';if(/escola|estud/.test(t))return '🎒';if(/danç|movi|exerc/.test(t))return '💃';return '🌟';}
+const reminderTimerKey='lumi_routine_reminders_v1';
+const reminderMemory=JSON.parse(localStorage.getItem(reminderTimerKey)||'{}');
+let reminderLoop=null;
+function localDayNumber(){return (new Date().getDay()+6)%7+1;}
+function reminderMessage(r,name){
+ const title=r.title||'sua missão';
+ const options=[
+  name+', oi, meu bem! Chegou a hora de '+title.toLowerCase()+'. Quer fazer comigo? Eu fico aqui torcendo por você!',
+  'Psiu, '+name+'! Passando com um lembrete carinhoso: agora é hora de '+title.toLowerCase()+'. Vamos nessa, no seu tempinho?',
+  'Oi, '+name+'! Nosso próximo passinho é '+title.toLowerCase()+'. Você consegue! Depois me conta como foi.'
+ ];
+ const seed=(new Date().getDate()+new Date().getHours()+title.length)%options.length;
+ return options[seed]+(r.description?' '+r.description+'.':'');
+}
+function checkRoutineReminders(){
+ if(!snapshot?.routines||!$('kids-view')||$('kids-view').classList.contains('hidden'))return;
+ const now=new Date(),hhmm=now.toTimeString().slice(0,5),day=localDayNumber();
+ const done=new Set((snapshot.completions||[]).filter(x=>new Date(x.completed_at).toDateString()===now.toDateString()).map(x=>x.routine_id));
+ for(const r of snapshot.routines){
+  if(!r.scheduled_time||done.has(r.id))continue;
+  const days=Array.isArray(r.weekdays)?r.weekdays:[1,2,3,4,5];
+  if(!days.includes(day)||String(r.scheduled_time).slice(0,5)!==hhmm)continue;
+  const key=now.toISOString().slice(0,10)+'_'+r.id;
+  if(reminderMemory[key])continue;
+  reminderMemory[key]=true;localStorage.setItem(reminderTimerKey,JSON.stringify(reminderMemory));
+  const childName=snapshot.child?.display_name||'pequena';
+  const speech=reminderMessage(r,childName);
+  if(document.visibilityState==='visible'){
+   say(speech);
+   const old=$('kids-name').textContent;
+   $('kids-name').textContent='💜 '+childName+', o Lumi lembrou de você!';
+   setTimeout(()=>{if($('kids-name'))$('kids-name').textContent=old;},9000);
+  }
+  if('Notification'in window&&Notification.permission==='granted'){
+   try{new Notification('💜 O Lumi lembrou de você!',{body:childName+', chegou a hora de '+r.title+'. Toque para voltar ao seu mundinho.',icon:'./assets/lumi-mascot.svg',tag:'lumi-'+key});}catch(_){}
+  }
+ }
+}
+function startRoutineReminders(){
+ if(reminderLoop)clearInterval(reminderLoop);
+ checkRoutineReminders();
+ reminderLoop=setInterval(checkRoutineReminders,15000);
+ document.addEventListener('visibilitychange',checkRoutineReminders);
+}
 function render(){const name=snapshot.child?.display_name||'exploradora';$('kids-name').textContent='Oi, '+name+'! 💜';$('routine-list').innerHTML='';const done=new Set((snapshot.completions||[]).map(c=>c.routine_id));const routines=snapshot.routines||[];if(!routines.length){$('routine-list').innerHTML='<div class="empty-kid"><span>🦄</span><p>Hoje não tem missão marcada. Vamos brincar com um desafio?</p></div>';}for(const r of routines){const b=document.createElement('button');b.className='mission-tile'+(done.has(r.id)?' mission-done':'');b.innerHTML='<span class="mission-art">'+iconFor(r.title)+'</span><span class="mission-name"></span><span class="mission-state">'+(done.has(r.id)?'⭐':'➜')+'</span>';b.querySelector('.mission-name').textContent=r.title;b.setAttribute('aria-label',r.title+(done.has(r.id)?', concluída':', tocar para ouvir'));let ready=false;b.addEventListener('click',()=>{if(done.has(r.id)){say('Essa missão já foi feita! Você arrasou!');return;}if(!ready){ready=true;say('Sua missão é: '+r.title+'. Quando terminar, toque no botão de estrelinha!');const finish=document.createElement('button');finish.type='button';finish.className='mission-finish';finish.textContent='⭐';finish.setAttribute('aria-label','Consegui terminar');finish.addEventListener('click',async ev=>{ev.stopPropagation();finish.disabled=true;try{await api('complete_routine',{routine_id:r.id});const fresh=await api('bootstrap');snapshot={...snapshot,...fresh};render();say('Muito bem! Mais uma missão concluída!');}catch(e){finish.disabled=false;say('Ops, não consegui salvar agora. Vamos tentar de novo.');}});b.append(finish);}else say('Quando terminar, toque na estrelinha!');});$('routine-list').append(b);}
 const awards=snapshot.achievements||[];$('achievement-list').innerHTML='';if(!awards.length)$('achievement-list').innerHTML='<span class="empty-stars">🌟 Sua primeira estrela está esperando por você!</span>';awards.forEach(a=>{const chip=document.createElement('span');chip.className='star-award';chip.textContent='⭐ '+(a.achievements?.title||'Conquista');$('achievement-list').append(chip);});loadChallenge();}
 function mascotReaction(kind){document.body.classList.remove('lumi-happy','lumi-try');void document.body.offsetWidth;document.body.classList.add(kind==='happy'?'lumi-happy':'lumi-try');setTimeout(()=>document.body.classList.remove('lumi-happy','lumi-try'),1500);}
@@ -30,10 +82,10 @@ function loadChallenge(){const c=challenges[challengeIndex%challenges.length];$(
 $('next-game').addEventListener('click',()=>{challengeIndex++;loadChallenge();speakPrompt();});
 $('hear-question').addEventListener('click',speakPrompt);
 $('kids-greet').addEventListener('click',()=>say('Oi, '+(snapshot?.child?.display_name||'pequena')+'! Eu sou o Lumi. Toque nas figuras para escolher o que quer fazer. Vamos descobrir coisas novas?'));
-$('kids-sound').addEventListener('click',()=>say('Olá! Eu sou o Lumi. Estou aqui para brincar com você!'));
+$('kids-sound').addEventListener('click',async()=>{if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(_){}}say('Oi, minha amiga! Eu sou o Lumi. Estou aqui pertinho para brincar, conversar e lembrar das nossas missões!');});
 $('talk-lumi').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){say('Oi! Meu microfone não está disponível neste navegador. Você pode tocar nas figuras para brincar comigo!');return;}const rec=new SR();rec.lang='pt-BR';rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false; say('Estou ouvindo! Pode falar.');rec.onstart=()=>{ $('talk-lumi').textContent='🎙️ Estou ouvindo…'; };rec.onend=()=>{ $('talk-lumi').textContent='🎤 Conversar com o Lumi'; };rec.onresult=e=>{const heard=e.results[0][0].transcript;const words=heard.toLowerCase();if(/rotina|missão|tarefa/.test(words)){document.getElementById('routine-zone').scrollIntoView({behavior:'smooth'});say('Vamos fazer nossas missões!');}else if(/brinc|jogo|aprender/.test(words)){document.getElementById('play-zone').scrollIntoView({behavior:'smooth'});speakPrompt();}else if(/estrela|conquista/.test(words)){document.getElementById('stars-zone').scrollIntoView({behavior:'smooth'});say('Olha quantas conquistas você já tem!');}else say('Eu ouvi: '+heard+'. Ainda estou aprendendo a conversar, mas posso abrir sua rotina, os jogos ou suas estrelinhas. O que você prefere?');};rec.onerror=e=>{ $('talk-lumi').textContent='🎤 Conversar com o Lumi';say(e.error==='not-allowed'?'Precisamos permitir o uso do microfone nas configurações do navegador.':'Não consegui ouvir. Toque no microfone e tente novamente.');};try{rec.start();}catch(_){say('Vamos brincar! Toque em uma das figuras.');}});
 document.querySelectorAll('[data-world]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.world;const el=$(id+'-zone');el?.scrollIntoView({behavior:'smooth'});if(id==='play')speakPrompt();else say(id==='routine'?'Vamos fazer nossas missões!':'Vamos ver suas estrelinhas!');}));
 document.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>say(b.dataset.say)));
 $('kids-exit').addEventListener('click',()=>{if(!confirm('Desconectar este aparelho?'))return;localStorage.removeItem('lumi_kids_device_token');deviceToken='';snapshot=null;show('pair');$('pair-code').value='';message('Aparelho desconectado.');});
-async function init(){if(!deviceToken){show('pair');return;}try{snapshot=await api('bootstrap');show('kids');render();say('Oi! Que bom ter você aqui!');}catch(_){localStorage.removeItem('lumi_kids_device_token');deviceToken='';show('pair');message('O acesso precisa ser conectado novamente pelo responsável.');}}
+async function init(){if(!deviceToken){show('pair');return;}try{snapshot=await api('bootstrap');show('kids');render();startRoutineReminders();say('Oi! Que bom ter você aqui, '+(snapshot.child?.display_name||'pequena')+'! O Lumi estava com saudade.');}catch(_){localStorage.removeItem('lumi_kids_device_token');deviceToken='';show('pair');message('O acesso precisa ser conectado novamente pelo responsável.');}}
 init();
