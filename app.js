@@ -34,10 +34,33 @@ async function loadSettings(userId){
   $('transcript-setting').checked=data?.save_transcripts??false;
 }
 $('auth-form').addEventListener('submit',async e=>{
-  e.preventDefault();msg('auth-message','Entrando…');
-  const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  if(error){msg('auth-message',friendly(error));return;}
-  msg('auth-message','Acesso confirmado.');
+  e.preventDefault();
+  const button=$('login-btn');
+  const email=$('email').value.trim();
+  const password=$('password').value;
+  if(!email||!password){msg('auth-message','Informe seu e-mail e sua senha.');return;}
+  button.disabled=true;
+  button.textContent='Entrando…';
+  msg('auth-message','Verificando seu acesso…');
+  try{
+    const {data,error}=await supabase.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    if(!data?.user) throw new Error('O acesso não retornou um usuário. Tente novamente.');
+    msg('auth-message','Acesso confirmado. Carregando seu painel…');
+    await loadFamily(data.user);
+    if(!$('dashboard-view').classList.contains('hidden')){
+      msg('auth-message','');
+    }else if(!$('setup-view').classList.contains('hidden')){
+      msg('setup-message','Sua conta entrou corretamente. Vamos concluir o espaço da família.');
+    }
+  }catch(error){
+    console.error('[LUMI] Falha no login do responsável:',error);
+    msg('auth-message',friendly(error));
+    show('auth-view');
+  }finally{
+    button.disabled=false;
+    button.textContent='Entrar';
+  }
 });
 $('signup-btn').addEventListener('click',async()=>{
   msg('auth-message','Criando sua conta…');
@@ -75,9 +98,8 @@ $('save-settings').addEventListener('click',async()=>{
   if(error){msg('settings-message',friendly(error));return;}
   settingsId=data.id;msg('settings-message','Configurações salvas.');
 });
-supabase.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_IN'&&session?.user) setTimeout(()=>loadFamily(session.user).catch(e=>msg('auth-message',friendly(e))),0);
-  if(event==='SIGNED_OUT') show('auth-view');
+supabase.auth.onAuthStateChange((event)=>{
+  if(event==='SIGNED_OUT'){familyId=null;childId=null;settingsId=null;show('auth-view');}
 });
 const {data:{session},error:sessionError}=await supabase.auth.getSession();
 if(sessionError) msg('auth-message',friendly(sessionError));
