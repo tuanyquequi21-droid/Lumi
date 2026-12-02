@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
+import QRCode from 'https://esm.sh/qrcode@1.5.4';
 const SUPABASE_URL='https://vraycsltwnhwngikurly.supabase.co';
 const SUPABASE_KEY='sb_publishable_AQ4RsLMeIPOnyVXTfLQGrQ_9Te6cYSe';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -79,3 +80,20 @@ if(sessionError) msg('auth-message',friendly(sessionError));
 if(session?.user){try{await loadFamily(session.user);}catch(e){show('auth-view');msg('auth-message',friendly(e));}}
 else show('auth-view');
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+$('generate-pairing').addEventListener('click',async()=>{
+  const button=$('generate-pairing');button.disabled=true;button.textContent='Gerando…';
+  msg('pairing-message','Preparando acesso seguro…');
+  try{
+    const {data:{session}}=await supabase.auth.getSession();
+    if(!session) throw new Error('Sua sessão expirou. Entre novamente.');
+    const {data,error}=await supabase.functions.invoke('lumi-kids-api',{body:{action:'create_pairing',family_id:familyId,child_id:childId}});
+    if(error) throw error;
+    $('pairing-code').textContent=data.code;
+    $('pairing-expiry').textContent='Expira em '+new Date(data.expires_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    $('pairing-result').classList.remove('hidden');
+    await QRCode.toCanvas($('pairing-qr-canvas'),data.qr_payload,{width:190,margin:2,color:{dark:'#263653',light:'#ffffff'}});
+    msg('pairing-message','Acesso gerado. Use o QR Code ou digite o código no LUMI Kids.');
+  }catch(error){msg('pairing-message',error?.message||'Não foi possível gerar o acesso.');}
+  finally{button.disabled=false;button.textContent='Gerar novo acesso';}
+});
