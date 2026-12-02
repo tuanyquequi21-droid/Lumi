@@ -11,7 +11,9 @@ const challenges=[
  {title:'Qual vem depois?',question:'Vamos contar! Qual número vem depois do oito?',options:['7','9','10'],icons:['7️⃣','9️⃣','🔟'],answer:'9',explain:'Isso! Depois do oito vem o nove!'},
  {title:'Quem tem tromba?',question:'Qual bichinho tem uma tromba comprida?',options:['Leão','Elefante','Girafa'],icons:['🦁','🐘','🦒'],answer:'Elefante',explain:'Acertou! O elefante tem uma tromba!'}
 ];
-let preferredVoice=null,voiceUnlocked=false;
+let preferredVoice=null,voiceUnlocked=false,queuedSpeech='',activeAudio=null;
+const LUMI_VOICE_API=SUPABASE_URL+'/functions/v1/lumi-voice';
+const voiceCache=new Map();
 function chooseLumiVoice(){
  if(!('speechSynthesis'in window))return;
  const voices=window.speechSynthesis.getVoices();
@@ -19,8 +21,38 @@ function chooseLumiVoice(){
  preferredVoice=pt.find(v=>/luciana|francisca|camila|female|femin/i.test(v.name))||pt.find(v=>/google/i.test(v.name))||pt[0]||null;
 }
 if('speechSynthesis'in window){chooseLumiVoice();window.speechSynthesis.onvoiceschanged=chooseLumiVoice;}
-function unlockLumiVoice(){voiceUnlocked=true;if('speechSynthesis'in window){chooseLumiVoice();window.speechSynthesis.resume();}}
-const say=(text)=>{if(!('speechSynthesis'in window))return false;chooseLumiVoice();window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.88;u.pitch=1.24;u.volume=1;if(preferredVoice)u.voice=preferredVoice;window.speechSynthesis.speak(u);return true;};
+function unlockLumiVoice(){
+ voiceUnlocked=true;
+ if('speechSynthesis'in window){chooseLumiVoice();window.speechSynthesis.resume();}
+ if(queuedSpeech){const pending=queuedSpeech;queuedSpeech='';say(pending);}
+}
+function fallbackSpeech(text){
+ if(!('speechSynthesis'in window))return false;
+ chooseLumiVoice();window.speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.88;u.pitch=1.24;u.volume=1;
+ if(preferredVoice)u.voice=preferredVoice;
+ window.speechSynthesis.speak(u);return true;
+}
+async function say(text){
+ if(!text)return false;
+ if(!voiceUnlocked){queuedSpeech=text;return false;}
+ try{
+  if(activeAudio){activeAudio.pause();activeAudio=null;}
+  window.speechSynthesis?.cancel();
+  let blob=voiceCache.get(text);
+  if(!blob){
+   const response=await fetch(LUMI_VOICE_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,Authorization:'Bearer '+deviceToken},body:JSON.stringify({text})});
+   if(!response.ok)throw new Error('Lumi TTS indisponível');
+   blob=await response.blob();voiceCache.set(text,blob);
+   if(voiceCache.size>60)voiceCache.delete(voiceCache.keys().next().value);
+  }
+  const audio=new Audio(URL.createObjectURL(blob));activeAudio=audio;
+  await audio.play();return true;
+ }catch(error){
+  console.warn('Voz neural do Lumi indisponível; usando voz de apoio.',error);
+  return fallbackSpeech(text);
+ }
+}
 function show(view){$('pair-view').classList.toggle('hidden',view!=='pair');$('kids-view').classList.toggle('hidden',view!=='kids');}
 function message(t){$('pair-message').textContent=t||'';}
 async function api(action,payload={},token=deviceToken){const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...payload})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Não foi possível concluir.');return data;}
