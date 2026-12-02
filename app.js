@@ -8,7 +8,10 @@ const views=['auth-view','setup-view','dashboard-view'];
 function show(id){views.forEach(v=>$(v).classList.toggle('hidden',v!==id));}
 function msg(id,text){$(id).textContent=text||'';}
 function friendly(error){return error?.message||'Não foi possível concluir. Tente novamente.';}
-let familyId=null, childId=null, settingsId=null;\nlet routinesCache=[];\nfunction renderParentRoutines(){const box=$('routine-admin-list');if(!box)return;box.innerHTML='';if(!routinesCache.length){box.textContent='Ainda não há missões criadas.';return;}for(const r of routinesCache){const row=document.createElement('div');row.className='routine-admin-item';const title=document.createElement('strong');title.textContent=r.title;const detail=document.createElement('span');detail.textContent=(r.scheduled_time?' · '+String(r.scheduled_time).slice(0,5):'')+(r.description?' · '+r.description:'');const del=document.createElement('button');del.type='button';del.className='text-button';del.textContent='Desativar';del.addEventListener('click',async()=>{const {error}=await supabase.from('routines').update({is_active:false}).eq('id',r.id).eq('family_id',familyId);if(error){msg('routine-message',friendly(error));return;}await loadRoutines();});row.append(title,detail,del);box.append(row);}}\nasync function loadRoutines(){const {data,error}=await supabase.from('routines').select('id,title,description,scheduled_time,is_active').eq('family_id',familyId).eq('child_id',childId).eq('is_active',true).order('scheduled_time');if(error)throw error;routinesCache=data||[];renderParentRoutines();}
+let familyId=null, childId=null, settingsId=null;
+let routinesCache=[];
+function renderParentRoutines(){const box=$('routine-admin-list');if(!box)return;box.innerHTML='';if(!routinesCache.length){box.textContent='Ainda não há missões criadas.';return;}for(const r of routinesCache){const row=document.createElement('div');row.className='routine-admin-item';const title=document.createElement('strong');title.textContent=r.title;const detail=document.createElement('span');detail.textContent=(r.scheduled_time?' · '+String(r.scheduled_time).slice(0,5):'')+(r.description?' · '+r.description:'');const del=document.createElement('button');del.type='button';del.className='text-button';del.textContent='Desativar';del.addEventListener('click',async()=>{const {error}=await supabase.from('routines').update({is_active:false}).eq('id',r.id).eq('family_id',familyId);if(error){msg('routine-message',friendly(error));return;}await loadRoutines();});row.append(title,detail,del);box.append(row);}}
+async function loadRoutines(){const {data,error}=await supabase.from('routines').select('id,title,description,scheduled_time,is_active').eq('family_id',familyId).eq('child_id',childId).eq('is_active',true).order('scheduled_time');if(error)throw error;routinesCache=data||[];renderParentRoutines();}
 async function loadFamily(user){
   const {data:members,error}=await supabase.from('family_members').select('family_id,role').eq('user_id',user.id).limit(1);
   if(error) throw error;
@@ -17,7 +20,8 @@ async function loadFamily(user){
   const {data:children,error:childError}=await supabase.from('children').select('id,display_name').eq('family_id',familyId).order('created_at').limit(1);
   if(childError) throw childError;
   if(!children?.length){show('setup-view');return;}
-  childId=children[0].id;$('child-heading').textContent=children[0].display_name;\n  await loadRoutines();
+  childId=children[0].id;$('child-heading').textContent=children[0].display_name;
+  await loadRoutines();
   await loadSettings(user.id);
   show('dashboard-view');
 }
@@ -89,7 +93,8 @@ $('generate-pairing').addEventListener('click',async()=>{
     if(!session) throw new Error('Sua sessão expirou. Entre novamente.');
     const {data,error}=await supabase.functions.invoke('lumi-kids-api',{body:{action:'create_pairing',family_id:familyId,child_id:childId}});
     if(error) throw error;
-    $('pairing-code').textContent=data.code;\n    sessionStorage.setItem('lumi_last_pairing',JSON.stringify({code:data.code,expires_at:data.expires_at,qr_payload:data.qr_payload}));
+    $('pairing-code').textContent=data.code;
+    sessionStorage.setItem('lumi_last_pairing',JSON.stringify({code:data.code,expires_at:data.expires_at,qr_payload:data.qr_payload}));
     $('pairing-expiry').textContent='Expira em '+new Date(data.expires_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     $('pairing-result').classList.remove('hidden');
     await QRCode.toCanvas($('pairing-qr-canvas'),data.qr_payload,{width:190,margin:2,color:{dark:'#263653',light:'#ffffff'}});
