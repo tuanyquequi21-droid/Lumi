@@ -11,7 +11,7 @@
 </head>
 <body>
   <main id="app" class="shell">
-    <section class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">LUMI</div><div class="brand-sub">um mundo de descobertas</div></div></section>
+    <section class="brand"><img class="brand-mascot" src="./assets/lumi-mascot.svg" alt="Lumi" /><div><div class="brand-name">LUMI</div><div class="brand-sub">um mundo de descobertas</div></div></section>
     <section id="auth-view" class="panel auth-panel">
       <p class="eyebrow">ESPAÇO DA FAMÍLIA</p>
       <h1>Aprender começa<br>com uma curiosidade.</h1>
@@ -36,7 +36,7 @@
       </form><p id="setup-message" class="message" role="status"></p>
     </section>
     <section id="dashboard-view" class="hidden">
-      <header class="dash-head"><div><p class="eyebrow">PAINEL DOS RESPONSÁVEIS</p><h1>Olá! 💛</h1><p class="muted">Um resumo das descobertas, sem precisar acompanhar cada conversa.</p></div><button id="logout-btn" class="text-button">Sair</button></header>
+      <header class="dash-head"><div><p class="eyebrow">PAINEL DOS RESPONSÁVEIS</p><h1>Olá! 💛</h1><p class="muted">Um resumo das descobertas, sem precisar acompanhar cada conversa.</p><div class="parent-welcome"><img src="./assets/lumi-mascot.svg" alt="Lumi, companheiro das descobertas" /><span>Oi! Eu sou o Lumi. Vamos acompanhar cada descoberta juntos?</span></div></div><button id="logout-btn" class="text-button">Sair</button></header>
       <nav class="tabs" aria-label="Seções do painel"><button class="tab active" data-tab="learning">Aprendizagem</button><button class="tab" data-tab="protection">Proteção</button><button class="tab" data-tab="reports">Relatórios</button><button class="tab" data-tab="settings">Configurações</button></nav>
       <section id="learning-panel" class="panel tab-panel">
         <div class="pairing-card"><div><p class="eyebrow">LUMI KIDS</p><h2>Conectar dispositivo infantil</h2><p class="muted">Gere um acesso temporário para a criança. O mesmo acesso pode ser lido pelo QR Code ou digitado manualmente.</p></div><div class="actions"><button id="generate-pairing" class="primary">Gerar acesso</button><a class="secondary" href="./kids.html" target="_blank" rel="noopener">Abrir LUMI Kids</a></div><div id="pairing-result" class="pairing-result hidden"><div class="pairing-qr"><canvas id="pairing-qr-canvas"></canvas></div><div><p class="eyebrow">CÓDIGO DE ACESSO</p><strong id="pairing-code" class="pairing-code">------</strong><p id="pairing-expiry" class="tiny"></p><p class="tiny">Válido por 15 minutos e utilizável uma única vez. Não compartilhe fora da família.</p></div></div><p id="pairing-message" class="message" role="status"></p></div><div class="section-title"><div><p class="eyebrow">PERFIL INFANTIL</p><h2 id="child-heading">Helena</h2></div><span class="sparkle">✦</span></div><p class="muted">A aprendizagem do LUMI une leitura e matemática a partir das perguntas e curiosidades da criança.</p><div class="feature-grid"><article class="feature"><span>📖</span><h3>Leitura e linguagem</h3><p>Palavras, histórias, sons e compreensão.</p></article><article class="feature"><span>🔢</span><h3>Matemática</h3><p>Números, padrões, medidas e raciocínio.</p></article></div><p class="tiny">Os indicadores aparecem conforme as atividades forem registradas. Não usamos notas ou rankings.</p></section>
