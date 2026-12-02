@@ -19,3 +19,20 @@ A interface de painel e autenticação está conectada ao banco, mas a experiên
 
 ## Publicação
 Ativar GitHub Pages para a branch `main`, pasta raiz. Depois, cadastrar a URL publicada em Supabase Authentication → URL Configuration → Redirect URLs conforme o endereço final.
+
+## LUMI Kids (primeira versão funcional)
+- Aplicativo infantil em `kids.html`, separado da área dos responsáveis.
+- Conexão por QR Code ou código temporário de seis dígitos; ambos representam o mesmo acesso.
+- O acesso é de uso único, expira em 15 minutos e cria uma sessão do dispositivo por até 30 dias.
+- A API `lumi-kids-api` valida o responsável, o perfil e a sessão; tentativas de pareamento têm limite por IP.
+- A criança pode consultar rotinas, concluir tarefas e fazer desafios iniciais de leitura, matemática e curiosidades.
+- O token infantil fica no dispositivo conectado; sair remove o token local.
+- A imagem definitiva do personagem Lumi ainda deve ser adicionada; a interface atual usa um símbolo ilustrativo temporário.
+
+### Testes obrigatórios antes de uso com criança
+1. Gerar acesso no painel e conectar por QR Code.
+2. Repetir a conexão digitando o código manualmente.
+3. Confirmar que o código não funciona uma segunda vez e expira após 15 minutos.
+4. Confirmar que usuários de outras famílias não conseguem gerar ou usar o acesso.
+5. Confirmar que a sessão infantil não acessa dados de outra família.
+6. Testar em Android/Chrome, iOS/Safari e desktop; a leitura da câmera depende do navegador, mas o código manual permanece disponível.
