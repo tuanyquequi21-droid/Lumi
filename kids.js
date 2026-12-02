@@ -47,17 +47,21 @@ function reminderMessage(r,name){
 }
 function checkRoutineReminders(){
  if(!snapshot?.routines||!$('kids-view')||$('kids-view').classList.contains('hidden'))return;
- const now=new Date(),hhmm=now.toTimeString().slice(0,5),day=localDayNumber();
+ const now=new Date(),nowMinutes=now.getHours()*60+now.getMinutes(),day=localDayNumber();
  const done=new Set((snapshot.completions||[]).filter(x=>new Date(x.completed_at).toDateString()===now.toDateString()).map(x=>x.routine_id));
  for(const r of snapshot.routines){
   if(!r.scheduled_time||done.has(r.id))continue;
   const days=Array.isArray(r.weekdays)?r.weekdays:[1,2,3,4,5];
-  if(!days.includes(day)||String(r.scheduled_time).slice(0,5)!==hhmm)continue;
-  const key=now.toISOString().slice(0,10)+'_'+r.id;
+  if(!days.includes(day))continue;
+  const [hour,minute]=String(r.scheduled_time).slice(0,5).split(':').map(Number);
+  const delta=nowMinutes-(hour*60+minute);
+  const phase=delta>=0&&delta<=2?'now':delta===-5?'soon':null;
+  if(!phase)continue;
+  const key=now.toISOString().slice(0,10)+'_'+r.id+'_'+phase;
   if(reminderMemory[key])continue;
   reminderMemory[key]=true;localStorage.setItem(reminderTimerKey,JSON.stringify(reminderMemory));
   const childName=snapshot.child?.display_name||'pequena';
-  const speech=reminderMessage(r,childName);
+  const speech=phase==='soon'?childName+', meu bem! Daqui a cinco minutinhos chega a hora de '+r.title.toLowerCase()+'. Vamos nos preparando, sem pressa?':reminderMessage(r,childName);
   if(document.visibilityState==='visible'){
    say(speech);
    const old=$('kids-name').textContent;
@@ -65,15 +69,18 @@ function checkRoutineReminders(){
    setTimeout(()=>{if($('kids-name'))$('kids-name').textContent=old;},9000);
   }
   if('Notification'in window&&Notification.permission==='granted'){
-   try{new Notification('💜 O Lumi lembrou de você!',{body:childName+', chegou a hora de '+r.title+'. Toque para voltar ao seu mundinho.',icon:'./assets/lumi-mascot.svg',tag:'lumi-'+key});}catch(_){}
+   try{new Notification('💜 O Lumi lembrou de você!',{body:phase==='soon'?'Daqui a cinco minutinhos: '+r.title:childName+', chegou a hora de '+r.title+'. Toque para voltar ao seu mundinho.',icon:'./assets/lumi-mascot.svg',tag:'lumi-'+key});}catch(_){}
   }
  }
+}
+async function refreshRoutineData(){
+ try{const fresh=await api('bootstrap');snapshot={...snapshot,...fresh};}catch(_){}
 }
 function startRoutineReminders(){
  if(reminderLoop)clearInterval(reminderLoop);
  checkRoutineReminders();
- reminderLoop=setInterval(checkRoutineReminders,15000);
- document.addEventListener('visibilitychange',checkRoutineReminders);
+ reminderLoop=setInterval(async()=>{await refreshRoutineData();checkRoutineReminders();},15000);
+ document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await refreshRoutineData();checkRoutineReminders();}});
 }
 function render(){const name=snapshot.child?.display_name||'exploradora';$('kids-name').textContent='Oi, '+name+'! 💜';$('routine-list').innerHTML='';const done=new Set((snapshot.completions||[]).map(c=>c.routine_id));const routines=snapshot.routines||[];if(!routines.length){$('routine-list').innerHTML='<div class="empty-kid"><span>🦄</span><p>Hoje não tem missão marcada. Vamos brincar com um desafio?</p></div>';}for(const r of routines){const b=document.createElement('button');b.className='mission-tile'+(done.has(r.id)?' mission-done':'');b.innerHTML='<span class="mission-art">'+iconFor(r.title)+'</span><span class="mission-name"></span><span class="mission-state">'+(done.has(r.id)?'⭐':'➜')+'</span>';b.querySelector('.mission-name').textContent=r.title;b.setAttribute('aria-label',r.title+(done.has(r.id)?', concluída':', tocar para ouvir'));let ready=false;b.addEventListener('click',()=>{if(done.has(r.id)){say('Essa missão já foi feita! Você arrasou!');return;}if(!ready){ready=true;say('Sua missão é: '+r.title+'. Quando terminar, toque no botão de estrelinha!');const finish=document.createElement('button');finish.type='button';finish.className='mission-finish';finish.textContent='⭐';finish.setAttribute('aria-label','Consegui terminar');finish.addEventListener('click',async ev=>{ev.stopPropagation();finish.disabled=true;try{await api('complete_routine',{routine_id:r.id});const fresh=await api('bootstrap');snapshot={...snapshot,...fresh};render();say('Muito bem! Mais uma missão concluída!');}catch(e){finish.disabled=false;say('Ops, não consegui salvar agora. Vamos tentar de novo.');}});b.append(finish);}else say('Quando terminar, toque na estrelinha!');});$('routine-list').append(b);}
 const awards=snapshot.achievements||[];$('achievement-list').innerHTML='';if(!awards.length)$('achievement-list').innerHTML='<span class="empty-stars">🌟 Sua primeira estrela está esperando por você!</span>';awards.forEach(a=>{const chip=document.createElement('span');chip.className='star-award';chip.textContent='⭐ '+(a.achievements?.title||'Conquista');$('achievement-list').append(chip);});loadChallenge();}
