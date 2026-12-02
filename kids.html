@@ -7,9 +7,9 @@
 </head>
 <body>
 <main class="shell kids-shell">
-  <section class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">LUMI KIDS</div><div class="brand-sub">um mundo de descobertas</div></div></section>
+  <section class="brand"><img class="brand-mascot" src="./assets/lumi-mascot.svg" alt="Lumi" /><div><div class="brand-name">LUMI KIDS</div><div class="brand-sub">um mundo de descobertas</div></div></section>
   <section id="pair-view" class="panel pair-screen">
-    <div class="kids-hero"><div class="mascot">🌟</div><div><p class="eyebrow">OLÁ, PEQUENO EXPLORADOR!</p><h1>Vamos entrar no mundo do Lumi?</h1><p class="muted">Peça ajuda a um responsável para conectar este dispositivo.</p></div></div>
+    <div class="kids-hero"><img class="mascot mascot-image wave" src="./assets/lumi-mascot.svg" alt="Lumi acenando" /><div><p class="eyebrow">OLÁ, PEQUENO EXPLORADOR!</p><h1>Vamos entrar no mundo do Lumi?</h1><p class="muted">Peça ajuda a um responsável para conectar este dispositivo.</p></div></div>
     <label for="pair-code">Digite o código de 6 números</label><input id="pair-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
     <button id="connect-code" class="kids-button" style="width:100%;margin-top:12px">Entrar com código</button>
     <div style="text-align:center;margin:18px 0;color:#9aa3b2;font-size:12px">OU LEIA O QR CODE</div>
@@ -19,8 +19,8 @@
     <p class="tiny">O código é temporário, de uso único e gerado no painel dos responsáveis. Se expirar, peça outro.</p>
   </section>
   <section id="kids-view" class="hidden">
-    <header class="kids-top"><div><p class="eyebrow">SEU CANTINHO DE DESCOBERTAS</p><h1 id="kids-name">Olá!</h1></div><div class="mascot" aria-label="Personagem Lumi">🌟</div></header>
-    <section class="kids-hero"><div class="mascot">✨</div><div><p class="eyebrow">BEM-VINDA DE VOLTA!</p><h1>Oi, <span id="welcome-name">exploradora</span>! 💛</h1><p class="muted">O Lumi está feliz em aprender e brincar com você hoje.</p></div></section>
+    <header class="kids-top"><div><p class="eyebrow">SEU CANTINHO DE DESCOBERTAS</p><h1 id="kids-name">Olá!</h1></div><img class="mascot mascot-image float" src="./assets/lumi-mascot.svg" alt="Lumi" /></header>
+    <section class="kids-hero"><img class="mascot mascot-image float" src="./assets/lumi-mascot.svg" alt="Lumi dando boas-vindas" /><div><p class="eyebrow">BEM-VINDA DE VOLTA!</p><h1>Oi, <span id="welcome-name">exploradora</span>! 💛</h1><p class="muted">O Lumi está feliz em aprender e brincar com você hoje.</p></div></section>
     <div class="kids-grid">
       <section class="kids-card"><p class="eyebrow">MISSÕES DO DIA</p><h2>Minha rotina 🌈</h2><div id="routine-list"><p class="muted">Carregando suas missões…</p></div></section>
       <section class="kids-card"><p class="eyebrow">DESAFIO DIVERTIDO</p><h2 id="game-title">Qual é a resposta?</h2><p id="game-question" class="muted"></p><div id="game-options" class="game-options"></div><p id="game-feedback" class="game-feedback" role="status"></p><button id="next-game" class="kids-button hidden">Próximo desafio</button></section>
