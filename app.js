@@ -1,0 +1,81 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
+const SUPABASE_URL='https://vraycsltwnhwngikurly.supabase.co';
+const SUPABASE_KEY='sb_publishable_AQ4RsLMeIPOnyVXTfLQGrQ_9Te6cYSe';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const views=['auth-view','setup-view','dashboard-view'];
+function show(id){views.forEach(v=>$(v).classList.toggle('hidden',v!==id));}
+function msg(id,text){$(id).textContent=text||'';}
+function friendly(error){return error?.message||'Não foi possível concluir. Tente novamente.';}
+let familyId=null, childId=null, settingsId=null;
+async function loadFamily(user){
+  const {data:members,error}=await supabase.from('family_members').select('family_id,role').eq('user_id',user.id).limit(1);
+  if(error) throw error;
+  if(!members?.length){show('setup-view');return;}
+  familyId=members[0].family_id;
+  const {data:children,error:childError}=await supabase.from('children').select('id,display_name').eq('family_id',familyId).order('created_at').limit(1);
+  if(childError) throw childError;
+  if(!children?.length){show('setup-view');return;}
+  childId=children[0].id;$('child-heading').textContent=children[0].display_name;
+  await loadSettings(user.id);
+  show('dashboard-view');
+}
+async function loadSettings(userId){
+  const {data,error}=await supabase.from('parent_settings').select('*').eq('user_id',userId).eq('family_id',familyId).maybeSingle();
+  if(error) throw error;
+  settingsId=data?.id||null;
+  $('voice-setting').checked=data?.voice_interaction_enabled??true;
+  $('reminder-setting').checked=data?.reminders_enabled??true;
+  $('transcript-setting').checked=data?.save_transcripts??false;
+}
+$('auth-form').addEventListener('submit',async e=>{
+  e.preventDefault();msg('auth-message','Entrando…');
+  const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){msg('auth-message',friendly(error));return;}
+  msg('auth-message','Acesso confirmado.');
+});
+$('signup-btn').addEventListener('click',async()=>{
+  msg('auth-message','Criando sua conta…');
+  const {data,error}=await supabase.auth.signUp({email:$('email').value.trim(),password:$('password').value});
+  if(error){msg('auth-message',friendly(error));return;}
+  msg('auth-message',data.session?'Conta criada! Preparando seu espaço…':'Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre.');
+});
+$('family-form').addEventListener('submit',async e=>{
+  e.preventDefault();msg('setup-message','Criando o espaço da família…');
+  const {data:family,error}=await supabase.rpc('create_family',{p_name:$('family-name').value.trim()});
+  if(error){msg('setup-message',friendly(error));return;}
+  familyId=family;
+  const child={family_id:familyId,display_name:$('child-name').value.trim()};
+  if($('birth-date').value) child.birth_date=$('birth-date').value;
+  const {data:created,error:childError}=await supabase.from('children').insert(child).select('id,display_name').single();
+  if(childError){msg('setup-message',friendly(childError));return;}
+  childId=created.id;$('child-heading').textContent=created.display_name;
+  const {data:{user}}=await supabase.auth.getUser();
+  const {error:settingsError}=await supabase.from('parent_settings').insert({family_id:familyId,user_id:user.id});
+  if(settingsError){msg('setup-message','Perfil criado; configurações iniciais poderão ser salvas depois.');}
+  await loadFamily(user);
+});
+$('logout-btn').addEventListener('click',async()=>{await supabase.auth.signOut();familyId=null;childId=null;show('auth-view');});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+  $(btn.dataset.tab+'-panel').classList.remove('hidden');
+}));
+$('save-settings').addEventListener('click',async()=>{
+  msg('settings-message','Salvando…');
+  const {data:{user}}=await supabase.auth.getUser();
+  const payload={family_id:familyId,user_id:user.id,voice_interaction_enabled:$('voice-setting').checked,reminders_enabled:$('reminder-setting').checked,save_transcripts:$('transcript-setting').checked,updated_at:new Date().toISOString()};
+  const query=settingsId?supabase.from('parent_settings').update(payload).eq('id',settingsId):supabase.from('parent_settings').insert(payload);
+  const {data,error}=await query.select('id').single();
+  if(error){msg('settings-message',friendly(error));return;}
+  settingsId=data.id;msg('settings-message','Configurações salvas.');
+});
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_IN'&&session?.user) setTimeout(()=>loadFamily(session.user).catch(e=>msg('auth-message',friendly(e))),0);
+  if(event==='SIGNED_OUT') show('auth-view');
+});
+const {data:{session},error:sessionError}=await supabase.auth.getSession();
+if(sessionError) msg('auth-message',friendly(sessionError));
+if(session?.user){try{await loadFamily(session.user);}catch(e){show('auth-view');msg('auth-message',friendly(e));}}
+else show('auth-view');
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
