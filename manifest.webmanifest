@@ -12,7 +12,7 @@
       "src": "./assets/lumi-3d.webp",
       "sizes": "any",
       "type": "image/webp",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
