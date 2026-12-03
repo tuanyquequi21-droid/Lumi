@@ -41,7 +41,7 @@ async function say(text){
   window.speechSynthesis?.cancel();
   let blob=voiceCache.get(text);
   if(!blob){
-   const response=await fetch(LUMI_VOICE_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,Authorization:'Bearer '+deviceToken},body:JSON.stringify({text})});
+   const response=await fetch(LUMI_VOICE_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'x-lumi-device-token':deviceToken},body:JSON.stringify({text})});
    if(!response.ok)throw new Error('Lumi TTS indisponível');
    blob=await response.blob();voiceCache.set(text,blob);
    if(voiceCache.size>60)voiceCache.delete(voiceCache.keys().next().value);
