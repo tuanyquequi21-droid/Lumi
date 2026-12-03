@@ -102,7 +102,7 @@ function checkRoutineReminders(){
   $('kids-name').textContent='💜 '+childName+', o Lumi lembrou de você!';
   setTimeout(()=>{if($('kids-name'))$('kids-name').textContent=old;},9000);
   if('Notification'in window&&Notification.permission==='granted'){
-   try{new Notification('💜 O Lumi lembrou de você!',{body:phase==='soon'?'Daqui a cinco minutinhos: '+r.title:childName+', chegou a hora de '+r.title+'. Toque para voltar ao seu mundinho.',icon:'./assets/lumi-mascot.svg',tag:'lumi-'+key});}catch(_){}
+   try{new Notification('💜 O Lumi lembrou de você!',{body:phase==='soon'?'Daqui a cinco minutinhos: '+r.title:childName+', chegou a hora de '+r.title+'. Toque para voltar ao seu mundinho.',icon:'./assets/lumi-3d.webp',tag:'lumi-'+key});}catch(_){}
   }
  }
 }

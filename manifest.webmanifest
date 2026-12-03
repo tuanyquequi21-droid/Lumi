@@ -9,9 +9,9 @@
   "description": "Um espaço seguro para aprender com curiosidade.",
   "icons": [
     {
-      "src": "./assets/lumi-mascot.svg",
+      "src": "./assets/lumi-3d.webp",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/webp",
       "purpose": "any maskable"
     }
   ]

@@ -10,3 +10,11 @@
 @media(prefers-reduced-motion:reduce){.welcome-mascot,.mascot-image{animation:none!important;transition:none!important}}
 
 .mission-finish{margin-left:auto;flex-shrink:0;border:0;border-radius:50%;width:42px;height:42px;background:#ffe89a;color:#7654b5;font-size:21px;box-shadow:0 4px 12px #8d6a281f;cursor:pointer}.mission-finish:disabled{opacity:.5}
+
+/* Acabamento do mascote 3D no pareamento e no rodapé */
+.pair-mascot{background:radial-gradient(circle at 45% 35%,#f8edff,#d9f6ff 72%);overflow:visible}
+.pair-mascot img.lumi-pair-mascot{width:104px;height:112px;object-fit:contain;filter:drop-shadow(0 7px 9px #7040c52b)}
+.lumi-footer-mascot{width:58px;height:62px;object-fit:contain;flex-shrink:0}
+.welcome-mascot{object-fit:contain}
+@media(max-width:560px){.pair-mascot{width:104px;height:104px}.pair-mascot img.lumi-pair-mascot{width:96px;height:104px}.lumi-footer-mascot{width:48px;height:52px}}
+@media(prefers-reduced-motion:reduce){.welcome-mascot{animation:none!important}}
