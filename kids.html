@@ -20,17 +20,24 @@
     <p id="pair-message" class="message" role="status"></p>
     <p class="kid-note">O código é criado no painel dos responsáveis e usado apenas uma vez.</p>
   </section>
-  <section id="kids-view" class="hidden">
-    <div class="welcome-stage">
-      <div class="welcome-copy"><span class="kid-kicker">SEU AMIGUINHO CHEGOU!</span><h1 id="kids-name">Olá!</h1><p>Hoje tem descobertas e diversão!</p><button id="talk-lumi" class="talk-button">🎤 Conversar com o Lumi</button></div>
-      <img class="welcome-mascot wave" src="./assets/lumi-3d.webp" alt="Lumi sorrindo">
-      <button id="kids-greet" class="speech-bubble" aria-label="Ouvir boas-vindas do Lumi">💬 Oi! Toque aqui para me ouvir!</button>
-    </div>
+  <section id="kids-view" class="hidden lumi-home">
+    <header class="kids-greeting">
+      <div><h1 id="kids-name">Oi, Helena! 💜</h1><p>Que bom ter você aqui!</p></div>
+      <button id="kids-greet" class="greeting-sound" aria-label="Ouvir boas-vindas do Lumi">🔊</button>
+    </header>
+    <section class="welcome-stage" aria-label="Apresentação do Lumi">
+      <div class="lumi-portrait"><img class="welcome-mascot wave" src="./assets/lumi-3d.webp" alt="Lumi, seu amiguinho robô lilás sorridente"></div>
+      <div class="welcome-copy"><h2>Eu sou o Lumi!</h2><p>Seu amiguinho está pronto para conversar!</p></div>
+    </section>
+    <button id="talk-lumi" class="talk-card">
+      <span class="talk-card-main"><span class="talk-mic">🎙️</span><strong>Toque para falar comigo!</strong></span>
+      <span class="talk-card-sub">Pode me contar qualquer coisa ou pedir ajuda.</span>
+    </button>
     <nav class="world-nav" aria-label="Meu mundinho">
-      <button class="world-tile routine-tile" data-world="routine"><span class="tile-art">🌈</span><strong>Minha rotina</strong><small>Vamos fazer?</small></button>
-      <button class="world-tile play-tile" data-world="play"><span class="tile-art">🧩</span><strong>Brincar e aprender</strong><small>Um desafio!</small></button>
-      <button class="world-tile stars-tile" data-world="stars"><span class="tile-art">⭐</span><strong>Minhas estrelas</strong><small>Minhas conquistas</small></button>
+      <button class="world-tile routine-tile" data-world="routine"><span class="tile-art">🗓️</span><strong>Minha rotina</strong></button>
+      <button class="world-tile stars-tile" data-world="stars"><span class="tile-art">☆</span><strong>Minhas estrelas</strong></button>
     </nav>
+    <button class="play-discovery" data-world="play"><span>🧩</span><span><strong>Brincar e aprender</strong><small>Vamos descobrir algo novo?</small></span><span>➜</span></button>
     <section id="routine-zone" class="activity-zone">
       <div class="zone-heading"><span>🌈</span><div><p class="kid-kicker">PASSINHO POR PASSINHO</p><h2>Minha rotina</h2></div><button class="listen-small" data-say="Vamos fazer nossas missões juntos!">🔊</button></div>
       <div id="routine-list" class="routine-board"><p class="loading-kid">O Lumi está preparando suas missões…</p></div>
