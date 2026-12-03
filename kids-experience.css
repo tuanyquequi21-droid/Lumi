@@ -18,3 +18,45 @@
 .welcome-mascot{object-fit:contain}
 @media(max-width:560px){.pair-mascot{width:104px;height:104px}.pair-mascot img.lumi-pair-mascot{width:96px;height:104px}.lumi-footer-mascot{width:48px;height:52px}}
 @media(prefers-reduced-motion:reduce){.welcome-mascot{animation:none!important}}
+
+
+/* LUMI Kids — tela inicial alinhada à referência aprovada */
+.kids-app{background:#eeeaff;color:#554477}
+.kids-world{width:min(760px,100%);padding:calc(10px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom))}
+.kids-brand{margin:0 0 12px;padding:4px 2px}
+.kids-brand a{font-size:15px;letter-spacing:1px}
+.kids-brand span{display:none}
+.kids-greeting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 5px 14px}
+.kids-greeting h1{margin:0;color:#5b4a83;font:800 clamp(27px,6vw,36px) Manrope,sans-serif;line-height:1.12}
+.kids-greeting p{margin:6px 0 0;color:#857b9d;font-size:15px}
+.greeting-sound{width:43px;height:43px;flex:0 0 43px;border:0;border-radius:50%;background:#fff;color:#7455a6;font-size:20px;box-shadow:0 5px 16px #65449b17}
+.welcome-stage{display:flex;flex-direction:column;align-items:center;gap:0;min-height:0;margin:0 0 16px;padding:0;background:transparent;border-radius:0;box-shadow:none;overflow:visible}
+.lumi-portrait{width:100%;height:clamp(300px,78vw,440px);max-height:440px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e9e3f4;border-radius:28px;background:#fff;box-shadow:0 8px 22px #65449b0c}
+.welcome-mascot{position:static;display:block;width:100%;height:100%;max-width:540px;object-fit:contain;filter:drop-shadow(0 8px 12px #5e43a12b);animation:kid-float 3.2s ease-in-out infinite}
+.welcome-copy{order:2;text-align:center;padding:18px 8px 0}
+.welcome-copy h2{margin:0 0 8px;color:#5d4a89;font:800 clamp(27px,6vw,39px) Manrope,sans-serif}
+.welcome-copy p{margin:0;color:#817791;font-size:clamp(14px,3.5vw,18px);line-height:1.45}
+.speech-bubble{display:none}
+.talk-card{width:100%;min-height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:0 0 15px;padding:17px 14px;border:0;border-radius:25px;background:#fff;color:#17151c;box-shadow:0 7px 20px #65449b0d;cursor:pointer}
+.talk-card-main{display:flex;align-items:center;justify-content:center;gap:13px;font-size:clamp(17px,4.3vw,23px)}
+.talk-card-main strong{font-weight:900}
+.talk-mic{font-size:27px;color:#8062b2}
+.talk-card-sub{color:#8b8496;font-size:clamp(12px,3.2vw,16px);text-align:center}
+.world-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.world-tile{min-height:112px;border-radius:23px;gap:4px;padding:12px;background:#fff;box-shadow:0 6px 18px #65449b0c;color:#5d4a82}
+.routine-tile{background:#fff}.stars-tile{background:#fff}
+.tile-art{font-size:31px;color:#8b6cb8}
+.world-tile strong{font-size:clamp(13px,3.6vw,17px)}
+.world-tile small{display:none}
+.play-discovery{width:100%;display:flex;align-items:center;gap:13px;margin:0 0 17px;padding:12px 15px;border:1px solid #e9e1f5;border-radius:20px;background:#f8f5ff;color:#604c88;text-align:left}
+.play-discovery>span:first-child{font-size:25px}
+.play-discovery>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.play-discovery strong{font-size:13px}
+.play-discovery small{font-size:11px;color:#9287a5}
+.play-discovery>span:last-child{font-size:20px}
+.activity-zone{scroll-margin-top:12px}
+.parent-welcome{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 15px;border-radius:20px;background:linear-gradient(110deg,#f2eaff,#e9faff);color:#68558d;font-size:13px;line-height:1.5}
+.parent-welcome img{width:76px;height:82px;object-fit:contain;flex-shrink:0}
+@media(min-width:700px){.kids-world{padding-top:20px}.lumi-portrait{height:420px}.welcome-mascot{max-width:510px}.talk-card{max-width:100%}}
+@media(max-width:560px){.kids-world{padding-left:20px;padding-right:20px}.kids-brand{margin-bottom:8px}.kids-greeting{padding-bottom:12px}.lumi-portrait{height:clamp(300px,94vw,390px);border-radius:26px}.welcome-copy{padding-top:17px}.talk-card{min-height:105px}.world-nav{gap:9px}.world-tile{min-height:108px}.activity-zone{padding:16px}}
+@media(prefers-reduced-motion:reduce){.welcome-mascot{animation:none!important}}
